@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Shower - Lilo & Stitch</title>
+    
+    <meta property="og:title" content="¡Estás invitado a mi Baby Shower!">
+    <meta property="og:image" content="icono.jpeg">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --azul: #82caff;
+            --rosa: #ffb7d5;
+            --glass: rgba(255, 255, 255, 0.45);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--azul) 0%, var(--rosa) 100%);
+            background-attachment: fixed;
+            text-align: center;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* --- 1. SOBRE --- */
+        #envelope-wrapper {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 10000; background: #fff; transition: 0.8s;
+        }
+        .envelope {
+            width: 220px; height: 150px; background: var(--azul);
+            border-radius: 0 0 15px 15px; position: relative;
+        }
+        .envelope::before {
+            content: ""; position: absolute; top: 0; left: 0;
+            border-left: 110px solid transparent; border-right: 110px solid transparent;
+            border-top: 90px solid var(--rosa); transform-origin: top; transition: 0.8s;
+        }
+        .open-envelope::before { transform: rotateX(180deg); }
+
+        /* --- 2. CARGA 15s CON CAJA MECÁNICA --- */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; background: white;
+        }
+
+        /* Contenedor 3D del Regalo */
+        .gift-scene {
+            position: relative; width: 120px; height: 120px;
+            perspective: 600px;
+        }
+
+        .gift-box-3d {
+            width: 100%; height: 100%;
+            position: relative; transform-style: preserve-3d;
+            animation: rotate3D 4s infinite linear;
+        }
+
+        /* El regalo físico (Caja) */
+        .gift-box-3d::after {
+            content: "🎁"; font-size: 80px;
+            position: absolute; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 5;
+        }
+
+        /* Icono que sube y baja */
+        .icon-peek {
+            position: absolute; top: 10%; left: 25%; width: 60px; height: 60px;
+            background: url('icono.jpeg') center/cover;
+            border-radius: 10px; border: 3px solid white;
+            z-index: 1; 
+            animation: peekAndHide 3s ease-in-out infinite;
+        }
+
+        /* Animación de Zoom Final */
+        #final-zoom {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('icono.jpeg') center/cover;
+            z-index: 10001; display: none; opacity: 0;
+            animation: zoomAndFade 2s forwards;
+        }
+
+        .bar-container { width: 250px; height: 12px; background: #eee; border-radius: 10px; margin-top: 50px; overflow: hidden; }
+        .bar { width: 0%; height: 100%; background: var(--azul); animation: load 15s linear forwards; }
+
+        @keyframes rotate3D { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+        @keyframes load { to { width: 100%; } }
+        
+        /* Icono saliendo del regalo y "abriendo" visualmente la tapa */
+        @keyframes peekAndHide {
+            0%, 100% { transform: translateY(20px) scale(0.5); opacity: 0; }
+            50% { transform: translateY(-60px) scale(1.1); opacity: 1; }
+        }
+
+        @keyframes zoomAndFade {
+            0% { transform: scale(0.1); opacity: 0; }
+            40% { transform: scale(1.1); opacity: 1; }
+            80% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; visibility: hidden; }
+        }
+
+        /* --- 3. CONTENIDO --- */
+        .main-content { display: none; padding: 40px 20px; }
+        .glass-card {
+            background: var(--glass); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.5); border-radius: 30px;
+            margin: 30px auto; padding: 25px; max-width: 400px;
+            opacity: 0; transform: translateY(40px); transition: 0.8s;
+        }
+        .glass-card.visible { opacity: 1; transform: translateY(0); }
+
+        .btn { display: block; padding: 18px; border-radius: 50px; text-decoration: none; font-weight: bold; color: white; margin: 15px 0; }
+        .btn-wa { background: #25D366; }
+        .btn-gps { background: #4285F4; }
+        .stitch-gif { width: 150px; }
+        .bouncing-text span { display: inline-block; animation: letter-bounce 0.8s infinite alternate; font-family: 'Fredoka One'; font-size: 2.2rem; }
+        @keyframes letter-bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+    </style>
+</head>
+<body>
+
+    <div id="envelope-wrapper" onclick="iniciar()">
+        <div class="envelope" id="envelope"></div>
+        <p style="margin-top:20px; font-family:'Fredoka One';">DA CLIC PARA ABRIR</p>
+    </div>
+
+    <div id="loader">
+        <div class="gift-scene">
+            <div class="icon-peek"></div>
+            <div class="gift-box-3d"></div>
+        </div>
+        <div class="bar-container"><div class="bar"></div></div>
+        <p style="margin-top:15px; font-weight:bold;">PREPARANDO LA OHANA...</p>
+    </div>
+
+    <div id="final-zoom"></div>
+
+    <audio id="musica" loop>
+        <source src="cancion.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="main-content" id="content">
+        <div class="glass-card">
+            <img src="Stitch.gif" alt="Stitch" class="stitch-gif">
+            <div id="bounce-title" class="bouncing-text">¡Baby Shower!</div>
+            <p>"Ohana significa familia."</p>
+        </div>
+
+        <div class="glass-card">
+            <h3>📅 Sábado 18 de Abril, 2026</h3>
+            <div id="countdown" style="display:flex; justify-content:center; gap:10px;">
+                <div style="background:rgba(255,255,255,0.2); padding:10px; border-radius:10px;"><span id="days">00</span>D</div>
+                <div style="background:rgba(255,255,255,0.2); padding:10px; border-radius:10px;"><span id="hours">00</span>H</div>
+                <div style="background:rgba(255,255,255,0.2); padding:10px; border-radius:10px;"><span id="mins">00</span>M</div>
+                <div style="background:rgba(255,255,255,0.2); padding:10px; border-radius:10px;"><span id="secs">00</span>S</div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3>👗 Código de Vestimenta</h3>
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1; background:var(--rosa); padding:10px; border-radius:10px; color:white; font-weight:bold;">NIÑA</div>
+                <div style="flex:1; background:var(--azul); padding:10px; border-radius:10px; color:white; font-weight:bold;">NIÑO</div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <a href="https://wa.me/525547912559?text=¡Confirmado!" class="btn btn-wa">CONFIRMAR POR WHATSAPP</a>
+            <a href="https://maps.app.goo.gl/tJyYYPkhL5e4ZsCH7?g_st=ic" class="btn btn-gps">UBICACIÓN GPS</a>
+        </div>
+    </div>
+
+    <script>
+        function iniciar() {
+            document.getElementById('envelope').classList.add('open-envelope');
+            document.getElementById('musica').play();
+            
+            setTimeout(() => {
+                document.getElementById('envelope-wrapper').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('envelope-wrapper').style.display = 'none';
+                    document.getElementById('loader').style.display = 'flex';
+                    
+                    // Al segundo 10 (faltan 5), empieza el zoom
+                    setTimeout(() => {
+                        const zoom = document.getElementById('final-zoom');
+                        zoom.style.display = 'block';
+                        
+                        setTimeout(() => {
+                            // Desaparece todo el loader y el zoom para mostrar la invitación
+                            document.getElementById('loader').style.display = 'none';
+                            document.getElementById('content').style.display = 'block';
+                            activarScroll();
+                        }, 2000); // Tiempo que dura la animación zoomAndFade
+                    }, 10000);
+                }, 800);
+            }, 800);
+        }
+
+        function activarScroll() {
+            const obs = new IntersectionObserver((es) => {
+                es.forEach(e => {
+                    if(e.isIntersecting) e.target.classList.add('visible');
+                    else e.target.classList.remove('visible');
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.glass-card').forEach(c => obs.observe(c));
+        }
+
+        // Título animado
+        const b = document.getElementById('bounce-title');
+        const txt = [...b.innerText]; b.innerHTML = '';
+        txt.forEach((l, i) => {
+            const s = document.createElement('span');
+            s.innerText = l === ' ' ? '\u00A0' : l;
+            s.style.animationDelay = `${i * 0.1}s`;
+            b.appendChild(s);
+        });
+
+        // Countdown
+        const target = new Date('April 18, 2026 15:00:00').getTime();
+        setInterval(() => {
+            const d = target - new Date().getTime();
+            document.getElementById('days').innerText = Math.floor(d / 86400000);
+            document.getElementById('hours').innerText = Math.floor((d % 86400000) / 3600000);
+            document.getElementById('mins').innerText = Math.floor((d % 3600000) / 60000);
+            document.getElementById('secs').innerText = Math.floor((d % 60000) / 1000);
+        }, 1000);
+    </script>
+</body>
+</html>
